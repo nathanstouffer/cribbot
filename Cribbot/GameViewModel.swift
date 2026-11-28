@@ -140,6 +140,12 @@ class GameViewModel: ObservableObject {
 
   // MARK: - Intent functions
 
+  func reset() {
+    game = Game()
+    staged.removeAll()
+    bobTossed = false
+  }
+
   func shuffle() {
     game.shuffle()
   }
