@@ -36,12 +36,12 @@ struct Pegging {
   var adaGo = false
   var bobGo = false
 
-  var someGo: Bool {
+  var anyGo: Bool {
     adaGo || bobGo
   }
 
   var noGo: Bool {
-    !someGo
+    !anyGo
   }
 
   var bothGo: Bool {

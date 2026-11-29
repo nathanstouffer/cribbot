@@ -60,7 +60,7 @@ class GameViewModel: ObservableObject {
   }
 
   var isCribLocked: Bool {
-    crib.count == 4
+    game.isCribLocked
   }
 
   var showCribInTray: Bool {
@@ -76,7 +76,7 @@ class GameViewModel: ObservableObject {
   }
 
   var isPegging: Bool {
-    isCribLocked && !game.scoringProgress.pegging
+    game.isPegging
   }
 
   var canLay: Bool {
@@ -85,7 +85,7 @@ class GameViewModel: ObservableObject {
   }
 
   var stalledPegging: Bool {
-    isPegging && (game.pegging.stack.sum() == 31 || game.pegging.bothGo || game.allLayed)
+    game.stalledPegging
   }
 
   var canGo: Bool {
@@ -204,6 +204,11 @@ class GameViewModel: ObservableObject {
               played: game.pegging.stack.cards, available: adaHand.unlayed)
             if let selected = selected {
               game.lay(selected, by: .ada)
+              if game.pegging.anyGo {
+                if !game.adaStalledPegging && game.bobStalledPegging {
+                  adaLay()
+                }
+              }
             } else {
               game.go(by: .ada)
             }

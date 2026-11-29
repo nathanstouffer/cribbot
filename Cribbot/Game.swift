@@ -86,7 +86,7 @@ struct Game {
 
   }
 
-  private(set) var adaScore = Score(value: 120)
+  private(set) var adaScore = Score()
   private(set) var bobScore = Score()
 
   private(set) var cribOwner = Player.allCases.randomElement()!
@@ -132,6 +132,26 @@ struct Game {
 
   var allLayed: Bool {
     adaHand.allLayed && bobHand.allLayed
+  }
+  
+  var isCribLocked: Bool {
+    crib.count == 4
+  }
+
+  var isPegging: Bool {
+    isCribLocked && !scoringProgress.pegging
+  }
+  
+  var adaStalledPegging: Bool {
+    isPegging && adaHand.unlayed.filter { pegging.allows(card: $0 )}.isEmpty
+  }
+  
+  var bobStalledPegging: Bool {
+    isPegging && bobHand.unlayed.filter { pegging.allows(card: $0 )}.isEmpty
+  }
+  
+  var stalledPegging: Bool {
+    isPegging && (pegging.stack.sum() == 31 || (adaStalledPegging && bobStalledPegging) || allLayed)
   }
 
   mutating func toggleCrib() {
@@ -206,23 +226,38 @@ struct Game {
       }
     }
     pegging.stack.push(card: card, by: by)
-    pegging.turn.toggle()
+
+    if pegging.stack.sum() != 31 && pegging.noGo {
+      pegging.turn.toggle()
+    }
   }
 
   mutating func clearPeggingStack() {
-    // check if there is a point for a go
-    if pegging.stack.sum() != 31 {
-      if let last = pegging.stack.last {
-        if last.by == .ada {
+    // detect if a go should be assigned
+    let assignGo = pegging.stack.sum() != 31
+
+    // set turn order by last card played
+    if let last = pegging.stack.last {
+      if last.by == .ada {
+        pegging = Pegging(turn: .bob)
+        if assignGo {
           adaScore += 1
-        } else if last.by == .bob {
+        }
+      } else if last.by == .bob {
+        pegging = Pegging(turn: .ada)
+        if assignGo {
           bobScore += 1
         }
       }
     }
 
-    // reset while preserving the turn order
-    pegging = Pegging(turn: pegging.turn)
+    // if the assigned player has no cards, flip
+    if pegging.turn == .ada && adaHand.unlayed.isEmpty {
+      pegging.turn = .bob
+    }
+    if pegging.turn == .bob && bobHand.unlayed.isEmpty {
+      pegging.turn = .ada
+    }
 
     // check if pegging is over
     if adaHand.allLayed && bobHand.allLayed {
