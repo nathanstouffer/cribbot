@@ -31,9 +31,9 @@ struct TrayView: View {
               .matchedGeometryEffect(id: card.id, in: animationNamespace)
           }
         }
-        .overlay(
-          Text("\(game.deck.count)").foregroundStyle(.white).bold().offset(x: 0, y: 40)
-        )
+//        .overlay(
+//          Text("\(game.deck.count)").foregroundStyle(.white).bold().offset(x: 0, y: 40)
+//        )
       }
     }
   }
