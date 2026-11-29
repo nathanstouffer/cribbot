@@ -2,36 +2,39 @@ import SwiftUI
 
 struct MenuView: View {
 
-  @ObservedObject private var game: GameViewModel
-
-  init(game: GameViewModel) {
-    self.game = game
-  }
+  @StateObject var game = GameViewModel()
+  @State private var isPlaying = false
 
   var body: some View {
-    ZStack {
-      background
-      NavigationStack {
-        ZStack {
-          background
-          VStack(spacing: 20) {
-            Spacer()
-            Text("Cribbot")
-              .font(.largeTitle.bold())
-              .foregroundStyle(.white)
-            Spacer()
-            NavigationLink("New Game") {
-              GameView(game)
-            }
-            .buttonStyle(.borderedProminent)
-            NavigationLink("Stats") {
-              //StatsView()
-            }
-            .buttonStyle(.bordered)
-            Spacer()
-            Spacer()
+    NavigationStack {
+      ZStack {
+        background
+        VStack(spacing: 20) {
+          Spacer()
+
+          Text("Cribbot")
+            .font(.largeTitle.bold())
+            .foregroundStyle(.white)
+
+          Spacer()
+
+          Button("New Game") {
+            game.reset()
+            isPlaying = true
           }
+          .buttonStyle(.borderedProminent)
+
+          NavigationLink("Stats") {
+            //StatsView()
+          }
+          .buttonStyle(.bordered)
+
+          Spacer()
+          Spacer()
         }
+      }
+      .navigationDestination(isPresented: $isPlaying) {
+        GameView(game)
       }
     }
   }
@@ -44,5 +47,5 @@ struct MenuView: View {
 }
 
 #Preview {
-  MenuView(game: GameViewModel())
+  MenuView()
 }
