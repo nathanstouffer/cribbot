@@ -1,4 +1,4 @@
-protocol PegSelector {
+nonisolated protocol PegSelector {
 
   func lay(played: [Card], available: [Card]) -> Card?
 
