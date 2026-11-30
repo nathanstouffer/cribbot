@@ -200,8 +200,8 @@ struct Game {
 
   mutating func go(by: Player) {
     precondition(flipped != nil, "Flipped card has not been selected")
-    precondition(pegging.turn == by, "Player is out of order")
     precondition(pegging.noGo, "Go as already been assigned")
+    precondition(pegging.turn == by, "Player is out of order")
     if by == .ada {
       pegging.adaGo = true
     } else if by == .bob {

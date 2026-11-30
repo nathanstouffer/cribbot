@@ -85,7 +85,7 @@ class GameViewModel: ObservableObject {
   }
 
   var peggingStalled: Bool {
-    game.peggingStalled
+    game.peggingStalled && (game.pegging.stack.sum() == 31 || game.pegging.hasGo)
   }
 
   var canGo: Bool {
