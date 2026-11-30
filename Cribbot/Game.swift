@@ -133,7 +133,7 @@ struct Game {
   var allLayed: Bool {
     adaHand.allLayed && bobHand.allLayed
   }
-  
+
   var isCribLocked: Bool {
     crib.count == 4
   }
@@ -141,17 +141,17 @@ struct Game {
   var isPegging: Bool {
     isCribLocked && !scoringProgress.pegging
   }
-  
-  var adaStalledPegging: Bool {
-    isPegging && adaHand.unlayed.filter { pegging.allows(card: $0 )}.isEmpty
+
+  var adaPeggingStalled: Bool {
+    isPegging && adaHand.unlayed.filter { pegging.allows(card: $0) }.isEmpty
   }
-  
-  var bobStalledPegging: Bool {
-    isPegging && bobHand.unlayed.filter { pegging.allows(card: $0 )}.isEmpty
+
+  var bobPeggingStalled: Bool {
+    isPegging && bobHand.unlayed.filter { pegging.allows(card: $0) }.isEmpty
   }
-  
-  var stalledPegging: Bool {
-    isPegging && (pegging.stack.sum() == 31 || (adaStalledPegging && bobStalledPegging) || allLayed)
+
+  var peggingStalled: Bool {
+    isPegging && (pegging.stack.sum() == 31 || (adaPeggingStalled && bobPeggingStalled) || allLayed)
   }
 
   mutating func toggleCrib() {
@@ -201,12 +201,21 @@ struct Game {
   mutating func go(by: Player) {
     precondition(flipped != nil, "Flipped card has not been selected")
     precondition(pegging.turn == by, "Player is out of order")
+    precondition(pegging.noGo, "Go as already been assigned")
     if by == .ada {
       pegging.adaGo = true
     } else if by == .bob {
       pegging.bobGo = true
     }
-    pegging.turn.toggle()
+    if peggingStalled {
+      if by == .ada {
+        bobScore += 1
+      } else if by == .bob {
+        adaScore += 1
+      }
+    } else {
+      pegging.turn.toggle()
+    }
   }
 
   mutating func lay(_ card: Card, by: Player) {
@@ -217,7 +226,13 @@ struct Game {
     precondition(!find(card).layed, "Card has already been layed")
     let i = findIndex(card)
     cards[i].layed = true
-    let score = peg(played: pegging.stack.cards, playing: card)
+    var score = peg(played: pegging.stack.cards, playing: card)
+    pegging.stack.push(card: card, by: by)
+
+    if pegging.stack.sum() != 31 && pegging.hasGo && peggingStalled {
+      score += 1
+    }
+
     if score != 0 {
       if by == .ada {
         adaScore += score
@@ -225,7 +240,6 @@ struct Game {
         bobScore += score
       }
     }
-    pegging.stack.push(card: card, by: by)
 
     if pegging.stack.sum() != 31 && pegging.noGo {
       pegging.turn.toggle()
@@ -233,21 +247,14 @@ struct Game {
   }
 
   mutating func clearPeggingStack() {
-    // detect if a go should be assigned
-    let assignGo = pegging.stack.sum() != 31
+    precondition(pegging.stack.sum() == 31 || pegging.hasGo, "Go point has not been assigned")
 
     // set turn order by last card played
     if let last = pegging.stack.last {
       if last.by == .ada {
         pegging = Pegging(turn: .bob)
-        if assignGo {
-          adaScore += 1
-        }
       } else if last.by == .bob {
         pegging = Pegging(turn: .ada)
-        if assignGo {
-          bobScore += 1
-        }
       }
     }
 

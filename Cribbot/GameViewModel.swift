@@ -84,12 +84,12 @@ class GameViewModel: ObservableObject {
       && game.pegging.stack.allows(card: staged[0])
   }
 
-  var stalledPegging: Bool {
-    game.stalledPegging
+  var peggingStalled: Bool {
+    game.peggingStalled
   }
 
   var canGo: Bool {
-    isPegging && !stalledPegging && game.pegging.turn == .bob
+    isPegging && !peggingStalled && game.pegging.turn == .bob
       && bobHand.unlayed.filter { game.pegging.stack.allows(card: $0) }.isEmpty
   }
 
@@ -204,8 +204,8 @@ class GameViewModel: ObservableObject {
               played: game.pegging.stack.cards, available: adaHand.unlayed)
             if let selected = selected {
               game.lay(selected, by: .ada)
-              if game.pegging.anyGo {
-                if !game.adaStalledPegging && game.bobStalledPegging {
+              if game.pegging.hasGo {
+                if !game.adaPeggingStalled && game.bobPeggingStalled {
                   adaLay()
                 }
               }

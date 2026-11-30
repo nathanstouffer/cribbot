@@ -127,7 +127,7 @@ struct GameView: View {
   private var nextButton: some View {
     Button("Next") {
       withAnimation {
-        if game.stalledPegging {
+        if game.peggingStalled {
           game.clearPeggingStack()
         } else if game.canScore {
           game.scoreNextHand()
@@ -137,7 +137,7 @@ struct GameView: View {
       }
     }
     .buttonStyle(.borderedProminent)
-    .disabled(!(game.canScore || game.canEndHand || game.stalledPegging))
+    .disabled(!(game.canScore || game.canEndHand || game.peggingStalled))
   }
 
   private var background: some View {

@@ -33,19 +33,23 @@ struct Pegging {
 
   var turn: Game.Player
   var stack = Stack()
-  var adaGo = false
-  var bobGo = false
+  var adaGo = false {
+    willSet {
+      precondition(noGo, "Go as already been played")
+    }
+  }
+  var bobGo = false {
+    willSet {
+      precondition(noGo, "Go as already been played")
+    }
+  }
 
-  var anyGo: Bool {
+  var hasGo: Bool {
     adaGo || bobGo
   }
 
   var noGo: Bool {
-    !anyGo
-  }
-
-  var bothGo: Bool {
-    return adaGo && bobGo
+    !hasGo
   }
 
   func allows(card: Card) -> Bool {

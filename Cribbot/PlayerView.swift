@@ -21,6 +21,10 @@ struct PlayerView: View {
     self.animationNamespace = animationNamespace
   }
 
+  var discarded: [Card] {
+    hand.layed.minus(game.peggingStack)
+  }
+
   var body: some View {
     ZStack {
       placeholder
@@ -36,6 +40,11 @@ struct PlayerView: View {
   var peggingDisplay: some View {
     HStack {
       layed
+      if !discarded.isEmpty && !hand.unlayed.isEmpty {
+        RoundedRectangle(cornerRadius: 2)
+          .fill(Color.white)
+          .frame(width: 4, height: CardView.height + 4)
+      }
       HandView(
         game: game, cards: hand.unlayed, isFaceUp: isFaceUp, allowStage: allowStage,
         animationNamespace: animationNamespace)
@@ -44,8 +53,9 @@ struct PlayerView: View {
 
   var layed: some View {
     ZStack {
-      ForEach(hand.layed.minus(game.peggingStack)) { card in
-        CardView.back(shadowRadius: 0)
+      ForEach(discarded) { card in
+        CardView.back()
+          .grayscale(1.0)
           .matchedGeometryEffect(id: card.id, in: animationNamespace)
       }
     }
