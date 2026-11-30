@@ -1,6 +1,10 @@
 import SwiftUI
 
 struct CardView: View {
+  // Publicly accessible dimensions
+  static let width: CGFloat = 80
+  static let height: CGFloat = 120
+  static var size: CGSize { CGSize(width: width, height: height) }
 
   var card: Card
   var isFaceUp: Bool
@@ -15,32 +19,41 @@ struct CardView: View {
       front.opacity(isFaceUp ? 1 : 0)
       CardView.back().opacity(isFaceUp ? 0 : 1)
     }
-    .frame(width: 80, height: 120)
+    .frame(width: Config.cardWidth, height: Config.cardHeight)
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isButton)
     .accessibilityLabel("\(card.rank.display) of \(String(describing: card.suit))")
   }
 
-  static func back(shadowRadius: CGFloat = 4) -> some View {
+  static func back(shadowRadius: CGFloat = Config.backShadowRadius) -> some View {
     ZStack {
-      RoundedRectangle(cornerRadius: 10)
-        .fill(.white)
-        .frame(width: 80, height: 120)
-      RoundedRectangle(cornerRadius: 5)
+      RoundedRectangle(cornerRadius: Config.cornerRadius)
+        .fill(Config.cardBackgroundColor)
+        .frame(width: Config.cardWidth, height: Config.cardHeight)
+      RoundedRectangle(cornerRadius: Config.innerCornerRadius)
         .fill(
           LinearGradient(
-            colors: [.orange, .orange], startPoint: .topLeading, endPoint: .bottomTrailing)
+            colors: Config.backGradientColors,
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+          )
         )
-        .frame(width: 72, height: 112)
+        .frame(
+          width: Config.cardWidth - (Config.backInset * 2),
+          height: Config.cardHeight - (Config.backInset * 2)
+        )
         .shadow(radius: shadowRadius)
     }
   }
 
   private var front: some View {
     ZStack {
-      RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
-        .fill(Color.white)
-        .shadow(color: Color.black.opacity(0.5), radius: 2)
+      RoundedRectangle(cornerRadius: Config.cornerRadius)
+        .fill(Config.cardBackgroundColor)
+        .shadow(
+          color: Config.frontShadowColor,
+          radius: Config.frontShadowRadius
+        )
       indexes
       pips
     }
@@ -56,13 +69,13 @@ struct CardView: View {
       HStack {  // bottom right
         Spacer()
         index
-          .rotationEffect(Angle(degrees: 180))
+          .rotationEffect(Angle(degrees: Config.upsideDownAngle))
       }
     }
   }
 
   private var index: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: Config.indexSpacing) {
       Text("\(card.rank == Card.Rank.ten ? "" : " ")\(card.rank.display)")
         .font(.caption)
         .bold()
@@ -70,7 +83,7 @@ struct CardView: View {
       Text(card.suit.symbol)
         .font(.caption2)
     }
-    .padding(6)
+    .padding(Config.indexPadding)
   }
 
   private var pips: some View {
@@ -81,7 +94,30 @@ struct CardView: View {
   }
 
   private struct Config {
+    // Dimensions
+    static let cardWidth: CGFloat = CardView.width
+    static let cardHeight: CGFloat = CardView.height
+    static let backInset: CGFloat = 4
 
+    // Shapes & Corners
+    static let cornerRadius: CGFloat = 10
+    static let innerCornerRadius: CGFloat = 5
+
+    // Spacing & Padding
+    static let indexPadding: CGFloat = 6
+    static let indexSpacing: CGFloat = 0
+
+    // Shadows
+    static let frontShadowRadius: CGFloat = 2
+    static let backShadowRadius: CGFloat = 4
+    static let frontShadowColor: Color = .black.opacity(0.5)
+
+    // Colors
+    static let cardBackgroundColor: Color = .white
+    static let backGradientColors: [Color] = [.orange, .orange]
+
+    // Geometry
+    static let upsideDownAngle: Double = 180
   }
 }
 
